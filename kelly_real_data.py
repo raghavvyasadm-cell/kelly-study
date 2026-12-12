@@ -49,6 +49,8 @@ def run(path, out):
     # 3. out of sample: estimate from data BEFORE each month (expanding window, 20-year minimum)
     start = 240
     f_hat = np.array([max(0.0, kelly(ex[:t], R[:t])) for t in range(start, n)])
+    # same, but estimated from only the last ten years before each month
+    f_hat10 = np.array([max(0.0, kelly(ex[t-W:t], R[t-W:t])) for t in range(start, n)])
     oos = {}
     def path(fs):
         V = [1.0]; dead = False
@@ -57,7 +59,9 @@ def run(path, out):
             if dead or m <= 0: dead = True; V.append(0.0); continue
             V.append(V[-1] * m)
         return np.array(V)
-    strategies = {"Full Kelly": f_hat, "Half Kelly": 0.5*f_hat, "100% in the market": np.ones(n-start),
+    strategies = {"Full Kelly": f_hat, "Half Kelly": 0.5*f_hat,
+                  "Full Kelly (10-year window)": f_hat10, "Half Kelly (10-year window)": 0.5*f_hat10,
+                  "100% in the market": np.ones(n-start),
                   "Full Kelly with hindsight": np.full(n-start, res["f_full"])}
     paths = {}
     for name, fs in strategies.items():
