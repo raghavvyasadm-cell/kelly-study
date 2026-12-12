@@ -1,0 +1,5 @@
+*.npz
+*.csv
+*.zip
+__pycache__/
+.DS_Store
